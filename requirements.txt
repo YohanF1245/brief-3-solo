@@ -1,0 +1,11 @@
+streamlit
+pandera
+numpy
+pandas
+matplotlib
+requests
+psycopg2-binary
+graphviz
+pytest
+pytest-cov
+pytest-mock
