@@ -5,16 +5,28 @@ import requests
 from ingest import download_multiple_csvs, dl_csv
 
 
+@pytest.fixture
+def mock_csv_content():
+    """Fixture for mock CSV content"""
+    return b"csv,content\n1,2\n3,4"
+
+
+@pytest.fixture
+def mock_response_success(mock_csv_content):
+    """Fixture for successful HTTP response"""
+    response = MagicMock()
+    response.content = mock_csv_content
+    response.raise_for_status = MagicMock()
+    return response
+
+
 class TestDownloadMultipleCsvs:
     @patch('ingest.requests.get')
     @patch('ingest.os.makedirs')
     @patch('builtins.open', new_callable=mock_open)
-    def test_download_multiple_csvs_success(self, mock_file, mock_makedirs, mock_get):
+    def test_download_multiple_csvs_success(self, mock_file, mock_makedirs, mock_get, mock_response_success):
         """Test successful CSV downloads"""
-        mock_response = MagicMock()
-        mock_response.content = b"csv,content\n1,2"
-        mock_response.raise_for_status = MagicMock()
-        mock_get.return_value = mock_response
+        mock_get.return_value = mock_response_success
         
         urls = [
             "https://example.com/data1.csv",
@@ -31,16 +43,13 @@ class TestDownloadMultipleCsvs:
 
     @patch('ingest.requests.get')
     @patch('ingest.os.makedirs')
-    def test_download_multiple_csvs_with_errors(self, mock_makedirs, mock_get):
+    @patch('builtins.open', new_callable=mock_open)
+    def test_download_multiple_csvs_with_errors(self, mock_file, mock_makedirs, mock_get, mock_response_success):
         """Test CSV downloads with some failures"""
-        mock_response = MagicMock()
-        mock_response.content = b"csv,content"
-        mock_response.raise_for_status = MagicMock()
-        
         def side_effect(*args, **kwargs):
             if "error" in args[0]:
                 raise requests.exceptions.RequestException("Connection error")
-            return mock_response
+            return mock_response_success
         
         mock_get.side_effect = side_effect
         
@@ -52,6 +61,10 @@ class TestDownloadMultipleCsvs:
         result = download_multiple_csvs(urls, output_dir="data")
         
         assert len(result) == 1  # Only one successful download
+        mock_makedirs.assert_called_once_with("data", exist_ok=True)
+        assert mock_get.call_count == 2
+        # Only one file should be written (the successful one)
+        assert mock_file.call_count == 1
 
     @patch('ingest.requests.get')
     @patch('ingest.os.makedirs')
@@ -66,16 +79,16 @@ class TestDownloadMultipleCsvs:
         
         assert len(result) == 0
         mock_get.assert_called_once_with(urls[0], timeout=30)
+        mock_makedirs.assert_called_once_with("data", exist_ok=True)
+        # No file should be written when request fails
+        mock_file.assert_not_called()
 
     @patch('ingest.requests.get')
     @patch('ingest.os.makedirs')
     @patch('builtins.open', new_callable=mock_open)
-    def test_download_multiple_csvs_no_extension(self, mock_file, mock_makedirs, mock_get):
+    def test_download_multiple_csvs_no_extension(self, mock_file, mock_makedirs, mock_get, mock_response_success):
         """Test CSV downloads with URLs without .csv extension"""
-        mock_response = MagicMock()
-        mock_response.content = b"csv,content"
-        mock_response.raise_for_status = MagicMock()
-        mock_get.return_value = mock_response
+        mock_get.return_value = mock_response_success
         
         urls = ["https://example.com/data"]
         
@@ -83,6 +96,8 @@ class TestDownloadMultipleCsvs:
         
         assert len(result) == 1
         assert "data_1.csv" in result[0]
+        mock_makedirs.assert_called_once_with("data", exist_ok=True)
+        mock_file.assert_called_once()
 
 
 class TestDlCsv:
