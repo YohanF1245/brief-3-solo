@@ -89,7 +89,7 @@ CREATE TABLE dim_flotteur (
 
 
 CREATE TABLE fact_operation (
-    operation_id INT PRIMARY KEY,
+    operation_id BIGINT PRIMARY KEY,
 
     temps_id INT NOT NULL,
     lieu_id INT NOT NULL,
