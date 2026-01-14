@@ -24,7 +24,7 @@ def list_tables():
 def load_table(table_name, limit=1000):
     conn = get_connection()
 
-    query = f'SELECT * FROM "{table_name}" LIMIT %s'   # 🔥 safe quoting + limit
+    query = f'SELECT * FROM "{table_name}" LIMIT %s'
     df = pd.read_sql(query, conn, params=[limit])
 
     conn.close()
