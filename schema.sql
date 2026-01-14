@@ -10,6 +10,9 @@ DROP TABLE IF EXISTS dim_meteo CASCADE;
 DROP TABLE IF EXISTS dim_lieu CASCADE;
 DROP TABLE IF EXISTS dim_temps CASCADE;
 
+-- date_jour = jour dans csv
+-- cross_nom = cross dans csv
+
 
 CREATE TABLE dim_temps (
     temps_id SERIAL PRIMARY KEY,
@@ -74,6 +77,17 @@ CREATE TABLE dim_contexte (
     sans_flotteur_implique BOOLEAN
 );
 
+CREATE TABLE dim_flotteur (
+    flotteur_id SERIAL PRIMARY KEY,
+    pavillon TEXT,
+    numero_ordre INT,
+    type_flotteur TEXT,
+    resultat_flotteur TEXT,
+    categorie_flotteur TEXT,
+    numero_immatriculation TEXT
+);
+
+
 CREATE TABLE fact_operation (
     operation_id INT PRIMARY KEY,
 
@@ -82,45 +96,27 @@ CREATE TABLE fact_operation (
     meteo_id INT NOT NULL,
     evenement_id INT NOT NULL,
     contexte_id INT NOT NULL,
+    flotteur_id INT NOT NULL,
 
-    personnes_impliquees INT,
-    personnes_blessees INT,
-    personnes_decedees INT,
-    personnes_disparues INT,
-    personnes_secourues INT,
-    personnes_assistees INT,
+    nombre_personnes_impliquees INT,
+    nombre_personnes_blessees INT,
+    nombre_personnes_decedees INT,
+    nombre_personnes_disparues INT,
+    nombre_personnes_secourues INT,
+    nombre_personnes_assistees INT,
 
-    personnes_impliquees_sans_clandestins INT,
-    personnes_decedees_sans_clandestins INT,
-    personnes_disparues_sans_clandestins INT,
+    nombre_personnes_impliquees_sans_clandestins INT,
+    nombre_personnes_decedees_sans_clandestins INT,
+    nombre_personnes_disparues_sans_clandestins INT,
 
-    nombre_aeronefs INT,
+    nombre_aeronefs_impliques INT,
     distance_cote_metres INT,
-    distance_cote_milles FLOAT,
 
     CONSTRAINT fk_temps     FOREIGN KEY (temps_id) REFERENCES dim_temps(temps_id),
     CONSTRAINT fk_lieu      FOREIGN KEY (lieu_id) REFERENCES dim_lieu(lieu_id),
     CONSTRAINT fk_meteo     FOREIGN KEY (meteo_id) REFERENCES dim_meteo(meteo_id),
     CONSTRAINT fk_evenement FOREIGN KEY (evenement_id) REFERENCES dim_evenement(evenement_id),
-    CONSTRAINT fk_contexte  FOREIGN KEY (contexte_id) REFERENCES dim_contexte(contexte_id)
+    CONSTRAINT fk_contexte  FOREIGN KEY (contexte_id) REFERENCES dim_contexte(contexte_id),
+    CONSTRAINT fk_flotteur  FOREIGN KEY (flotteur_id) REFERENCES dim_flotteur(flotteur_id)
 );
 
-CREATE TABLE dim_humain (
-    operation_id INT PRIMARY KEY,
-    total_personnes INT,
-    total_blesses INT,
-    total_decedes INT,
-    total_disparus INT,
-    CONSTRAINT fk_op_h FOREIGN KEY (operation_id)
-        REFERENCES fact_operation(operation_id)
-);
-
-CREATE TABLE dim_flotteur (
-    operation_id INT PRIMARY KEY,
-    total_flotteurs INT,
-    nb_plaisance INT,
-    nb_peche INT,
-    nb_loisir INT,
-    CONSTRAINT fk_op_f FOREIGN KEY (operation_id)
-        REFERENCES fact_operation(operation_id)
-);
