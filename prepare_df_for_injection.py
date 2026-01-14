@@ -76,12 +76,13 @@ def prepare_df_for_injection():
         left = normalize_df_for_join(big_df, dim_cols)
         right = normalize_df_for_join(dim_df, dim_cols)
 
-        big_df = big_df.merge(
+        merged = left.merge(
             right.assign(**{pk: dim_df[pk]}),
             on=dim_cols,
             how="left"
         )
 
+        big_df[pk] = merged[pk]
     # 5) Construire les facts
     for table in fact_tables:
         pk = next(c for t, c in pks if t == table)
