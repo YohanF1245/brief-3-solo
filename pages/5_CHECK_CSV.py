@@ -18,3 +18,4 @@ for file_path in file_paths:
     st.subheader(file_path + " : csv info")
     summary = inspect_csv(csv)
     st.dataframe(summary.T)
+    st.sidebar.markdown(f"**{file_path}**")
