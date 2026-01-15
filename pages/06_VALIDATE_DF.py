@@ -13,19 +13,17 @@ def validate_table(name, df, schema):
 
     try:
         schema.schema.validate(df, lazy=True)
-        st.success("✅ Données valides")
+        st.success("Données valides")
         st.write(df.head())
 
     except pa.errors.SchemaErrors as e:
-        st.error("❌ Erreurs détectées")
+        st.error("Erreurs détectées")
 
         failure = e.failure_cases
         st.dataframe(failure)
 
-        # Filtrer les NaN et convertir en int pour l'indexation
         valid_indices = failure["index"].dropna().unique()
         if len(valid_indices) > 0:
-            # Convertir en int si possible, sinon utiliser tel quel
             try:
                 valid_indices = valid_indices.astype(int)
             except (ValueError, TypeError):
