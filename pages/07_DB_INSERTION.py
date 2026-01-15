@@ -2,9 +2,9 @@ import streamlit as st
 from prepare_df_for_injection import prepare_df_for_injection
 from db_insertion import load_to_db
 
-st.title("📦 Chargement vers PostgreSQL")
+st.title("Chargement vers PostgreSQL")
 
-if st.button("🚀 Charger la base de données"):
+if st.button("Charger la base de données"):
     with st.spinner("Préparation des données…"):
         normalized = prepare_df_for_injection()
 
